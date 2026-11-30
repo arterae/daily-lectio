@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daily Lectio</title>
+<meta name="description" content="A daily Lectio Divina and prayer journal.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lectio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141a1b" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+html{color-scheme:light}body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Layout: one calm reading column. Scripture on top, then the three Lectio steps, then prayer. A second view gathers the week. */
+:root{
+  --bg:#f3f4ef; --paper:#fbfbf8; --ink:#1e2a2d; --muted:#5d6a6b; --line:#dcdfd6;
+  --accent:#2c5f6e; --accent-soft:#e1ebec; --gold:#9a7630; --gold-soft:#f1e9d6; --ok:#3f7a52;
+  --serif:"Spectral",Georgia,"Times New Roman",serif;
+  --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141a1b; --paper:#1b2224; --ink:#e6e9e4; --muted:#9aa6a5; --line:#2e383a;
+  --accent:#7fb3c1; --accent-soft:#213236; --gold:#d3b16a; --gold-soft:#2c2618; --ok:#7cc08f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a1b; --paper:#1b2224; --ink:#e6e9e4; --muted:#9aa6a5; --line:#2e383a;
+  --accent:#7fb3c1; --accent-soft:#213236; --gold:#d3b16a; --gold-soft:#2c2618; --ok:#7cc08f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--serif);font-size:1.5rem;font-weight:600;letter-spacing:.01em}
+.brand small{display:block;font-family:var(--sans);font-size:.75rem;font-weight:500;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.tabs{display:flex;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;font:inherit;font-weight:600;font-size:.9rem;color:var(--muted);padding:6px 14px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--paper)}
+.datebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.datebar h1{font-family:var(--serif);font-weight:500;font-size:1.35rem;margin:0;flex:1;min-width:0;text-wrap:balance}
+.iconbtn{border:1px solid var(--line);background:var(--paper);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:1.1rem;cursor:pointer;display:grid;place-items:center}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--paper);font:inherit;font-weight:600;font-size:.92rem;padding:9px 16px;border-radius:10px;cursor:pointer}
+.btn{text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.small{padding:6px 12px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.passage{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:12px}
+.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.ref{font-family:var(--serif);font-size:1.6rem;font-weight:600;margin:0;line-height:1.2}
+.scripture{font-family:var(--serif);font-size:1.13rem;line-height:1.75;max-width:62ch}
+.scripture sup{font-family:var(--sans);font-size:.62rem;font-weight:700;color:var(--accent);margin-right:3px;vertical-align:.5em}
+.scripture .ch{display:block;font-family:var(--sans);font-size:.75rem;font-weight:700;color:var(--muted);margin:8px 0 2px;letter-spacing:.06em}
+.prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px}
+.note{font-size:.8rem;color:var(--muted)}
+.swap{display:flex;flex-wrap:wrap;gap:8px}
+.swap input{flex:1;min-width:0;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.err{color:#b4442f;font-size:.85rem}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#f08f7a}}
+:root[data-theme="dark"] .err{color:#f08f7a}
+.scripture{-webkit-user-select:text;user-select:text}
+.vs{cursor:pointer;border-radius:4px;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.vs.on{background:var(--gold-soft);box-shadow:0 0 0 2px var(--gold-soft)}
+.pick{position:sticky;bottom:max(8px,env(safe-area-inset-bottom,0px));background:var(--paper);border:1px solid var(--gold);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,.12);z-index:5}
+.pick span{font-size:.85rem;font-weight:600;color:var(--gold)}
+.guide{font-size:.9rem;color:var(--muted);background:var(--accent-soft);border-radius:10px;padding:10px 14px}
+.step{display:grid;grid-template-columns:34px 1fr;gap:12px}
+.num{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font-family:var(--serif);font-weight:600;display:grid;place-items:center}
+.step > div{min-width:0;display:flex;flex-direction:column;gap:6px}
+.step label{font-weight:600}
+.step .hint{font-size:.85rem;color:var(--muted);margin-top:-4px}
+textarea{width:100%;min-height:96px;resize:vertical;font-family:var(--serif);font-size:1.05rem;line-height:1.6;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+textarea:disabled{opacity:.6}
+.prayer{border-top:1px solid var(--line);padding-top:20px;display:flex;flex-direction:column;gap:8px}
+.prayer h2,.week h2{font-family:var(--serif);font-weight:600;font-size:1.3rem;margin:0}
+.prayer textarea{min-height:180px;background:var(--gold-soft);border-color:transparent}
+.thoughts textarea{min-height:150px;background:var(--accent-soft);border-color:transparent}
+.status{font-size:.8rem;color:var(--muted);text-align:right;min-height:1.2em}
+.status.ok{color:var(--ok)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.day b{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.day span{font-family:var(--serif);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.day i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.day.done i{background:var(--ok)}
+.day.today{border-color:var(--accent)}
+.days.months{grid-template-columns:repeat(4,minmax(0,1fr))}
+.day em{font-style:normal;font-size:.7rem;color:var(--muted)}
+.day.mini{padding:6px 2px}
+.dow{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center}
+.sumsec{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.sumhead{font-family:var(--serif);font-weight:600;font-size:1.1rem}
+.week{display:flex;flex-direction:column;gap:16px}
+.summary{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.summary h3{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:0 0 4px}
+.summary p,.summary li{font-family:var(--serif);font-size:1.05rem;line-height:1.65;margin:0}
+.summary ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.summary .carry{background:var(--accent-soft);border-radius:10px;padding:12px 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+details.past{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+details.past summary{cursor:pointer;font-weight:600}
+.foot{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:8px}
+.auth{display:flex;flex-direction:column;gap:14px;max-width:420px;margin:8vh auto 0;width:100%}
+.authTitle{font-family:var(--serif);font-weight:600;font-size:1.8rem;margin:0}
+.authForm{display:flex;flex-direction:column;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px}
+.authForm label{font-weight:600;font-size:.9rem}
+.authForm input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.authForm .btn{margin-top:8px}
+.ok{color:var(--ok)}
+.plus{background:var(--gold-soft);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.pinSet{display:flex;flex-direction:column;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px}
+.pinSet input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:9em;max-width:100%}
+.banner{font-size:.85rem;border:1px dashed var(--line);border-radius:10px;padding:10px 14px;color:var(--muted)}
+@media (max-width:480px){.passage{padding:18px 16px}.step{grid-template-columns:28px 1fr;gap:10px}.num{width:28px;height:28px;font-size:.9rem}.days{gap:4px}.day span{font-size:1rem}}
+@media (prefers-reduced-motion:no-preference){.summary,.passage{transition:opacity .2s}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <section id="lockView" class="auth" hidden>
+    <h1 class="authTitle">Daily Lectio is locked</h1>
+    <form id="lockForm" class="authForm">
+      <label for="lockPin">Enter your PIN</label>
+      <input id="lockPin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" required>
+      <button class="btn" type="submit" id="lockGo">Unlock</button>
+      <div class="err" id="lockErr" role="alert"></div>
+    </form>
+    <button class="btn ghost small" id="lockForgot" type="button" style="align-self:flex-start">Forgot your PIN? Sign in with your password instead</button>
+  </section>
+
+  <section id="authView" class="auth" hidden>
+    <h1 class="authTitle">Welcome to Daily Lectio</h1>
+    <p class="note" id="authIntro">Sign in so your journal is kept safe and shows up on your phone and your computer.</p>
+    <form id="authForm" class="authForm">
+      <label for="authEmail">Email</label>
+      <input id="authEmail" type="email" autocomplete="email" required>
+      <label for="authPass" id="authPassLabel">Password</label>
+      <input id="authPass" type="password" autocomplete="current-password" minlength="8" required>
+      <button class="btn" type="submit" id="authGo">Sign in</button>
+      <div class="err" id="authErr" role="alert"></div>
+    </form>
+    <div class="row">
+      <button class="btn ghost small" id="authSwitch" type="button">New here? Create an account</button>
+      <button class="btn ghost small" id="authForgot" type="button">Forgot password?</button>
+    </div>
+  </section>
+
+  <div id="appView" style="display:contents">
+  <header>
+    <div class="brand">Daily Lectio<small>Read · Listen · Respond · Pray</small></div>
+    <div class="tabs" role="tablist">
+      <button id="tab-today" role="tab" aria-selected="true">Today</button>
+      <button id="tab-week" role="tab" aria-selected="false">Summaries</button>
+    </div>
+  </header>
+
+  <div id="storeNote" class="banner">Opening your journal…</div>
+
+  <div class="datebar" id="dayBar">
+    <button class="iconbtn" id="prev" aria-label="Previous day">‹</button>
+    <h1 id="dateTitle">Today</h1>
+    <button class="iconbtn" id="next" aria-label="Next day">›</button>
+    <button class="btn ghost small" id="goToday">Today</button>
+  </div>
+
+  <main id="view-today" style="display:flex;flex-direction:column;gap:20px">
+    <section class="passage" aria-live="polite">
+      <div class="eyebrow" id="pLabel">Today's reading · Day 1 of 365</div>
+      <h2 class="ref" id="pRef">Loading…</h2>
+      <div class="note" id="tapHint">Tap any verse to copy it into your journal.</div>
+      <div class="scripture" id="pText"></div>
+      <div class="pick" id="pickBar" hidden>
+        <span id="pickCount">1 verse picked</span>
+        <div class="row">
+          <button class="btn small" data-to="stood" type="button">Add to What stood out</button>
+          <button class="btn ghost small" data-to="speak" type="button">Add to God speaking</button>
+          <button class="btn ghost small" data-to="pray" type="button">Add to Prayer</button>
+          <button class="btn ghost small" data-to="notes" type="button">Add to My thoughts</button>
+          <button class="btn ghost small" id="pickClear" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="prow">
+        <span class="note" id="verName">World English Bible</span>
+        <div class="row">
+          <a class="btn small" id="niv" href="https://www.biblegateway.com/" target="_blank" rel="noopener">Read in NIV ↗</a>
+          <button class="btn ghost small" id="pasteNiv">Paste NIV text</button>
+          <button class="btn ghost small" id="useOther">Choose my own passage</button>
+          <button class="btn ghost small" id="usePlan" hidden>Back to today's reading</button>
+        </div>
+      </div>
+      <form class="swap" id="swapForm" hidden>
+        <input id="swapInput" placeholder="e.g. John 15:1-11 or Psalm 23" autocomplete="off" aria-label="Bible passage">
+        <button class="btn small" type="submit">Show it</button>
+        <div class="err" id="swapErr" style="flex-basis:100%"></div>
+      </form>
+      <form class="swap" id="nivForm" hidden>
+        <div class="note" style="flex-basis:100%">Tap <b>Read in NIV</b>, copy the passage from Bible Gateway, then paste it here.</div>
+        <textarea id="nivInput" aria-label="NIV passage text" placeholder="Paste the NIV passage here" style="min-height:140px"></textarea>
+        <div class="row"><button class="btn small" type="submit">Use this text</button><button class="btn ghost small" type="button" id="nivCancel">Cancel</button><button class="btn ghost small" type="button" id="nivRemove" hidden>Go back to World English Bible</button></div>
+      </form>
+    </section>
+
+    <div class="guide">Read the passage slowly two or three times. Pause on any word or phrase that catches you. Then write.</div>
+
+    <div class="step"><div class="num">1</div><div>
+      <label for="f-stood">What stood out to me</label>
+      <div class="hint">A word, phrase or verse that caught your attention.</div>
+      <textarea id="f-stood"></textarea>
+    </div></div>
+    <div class="step"><div class="num">2</div><div>
+      <label for="f-speak">What I feel God is speaking to me</label>
+      <div class="hint">Sit with it. What is He saying to you through it today?</div>
+      <textarea id="f-speak"></textarea>
+    </div></div>
+    <div class="step"><div class="num">3</div><div>
+      <label for="f-act">What I'm to do right now</label>
+      <div class="hint">Any step, change or person to reach out to.</div>
+      <textarea id="f-act"></textarea>
+    </div></div>
+
+    <section class="prayer">
+      <h2>Prayer journal</h2>
+      <div class="hint note">What I'm talking to the Father about today.</div>
+      <textarea id="f-pray" aria-label="Prayer journal"></textarea>
+    </section>
+
+    <section class="prayer thoughts">
+      <h2>My thoughts</h2>
+      <div class="hint note">Anything else on my mind today.</div>
+      <textarea id="f-notes" aria-label="My thoughts"></textarea>
+    </section>
+    <div class="status" id="status"></div>
+  </main>
+
+  <main id="view-week" class="week" hidden>
+    <div class="tabs" id="ptabs" role="tablist" style="align-self:flex-start">
+      <button data-p="week" role="tab" aria-selected="true">Week</button>
+      <button data-p="month" role="tab" aria-selected="false">Month</button>
+      <button data-p="year" role="tab" aria-selected="false">Year</button>
+    </div>
+    <div class="datebar">
+      <button class="iconbtn" id="pPrev" aria-label="Previous">‹</button>
+      <h2 id="weekTitle" style="flex:1;min-width:0">This week</h2>
+      <button class="iconbtn" id="pNext" aria-label="Next">›</button>
+    </div>
+    <div class="days" id="days"></div>
+    <div class="row">
+      <button class="btn" id="sumBtn">Summarize my week</button>
+      <button class="btn ghost small" id="copyBtn" hidden>Copy summary</button>
+      <span class="note" id="sumNote"></span>
+    </div>
+    <div class="plus" id="plusBox" hidden>
+      <div><b>Summaries are part of Lectio Plus.</b> <span id="plusPrice">$2.99</span> a month, cancel any time. Your daily journal stays free.</div>
+      <div class="row"><button class="btn small" id="subBtn">Subscribe</button><span class="note" id="plusNote"></span></div>
+    </div>
+    <div id="sumOut"></div>
+    <div id="pastWrap"></div>
+  </main>
+
+  <footer class="foot" id="foot">
+    <div class="row" id="acctRow" hidden><span class="note" id="acctName"></span><span class="note" id="syncState"></span><button class="btn ghost small" id="pinBtn">Set a PIN lock</button><button class="btn ghost small" id="manageBtn" hidden>Manage subscription</button><button class="btn ghost small" id="signOutBtn">Sign out</button></div>
+    <form class="pinSet" id="pinForm" hidden>
+      <div class="note">Choose a 4 to 8 digit PIN. You'll enter it each time you open the app on this device.</div>
+      <div class="row"><input id="pinNew" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="New PIN" aria-label="New PIN" autocomplete="off"><input id="pinAgain" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="Type it again" aria-label="Type the PIN again" autocomplete="off"></div>
+      <div class="row"><button class="btn small" type="submit">Save PIN</button><button class="btn ghost small" type="button" id="pinCancel">Cancel</button><button class="btn ghost small" type="button" id="pinRemove" hidden>Turn off PIN lock</button></div>
+      <div class="err" id="pinErr"></div>
+    </form>
+    <div class="row"><button class="btn ghost small" id="backupBtn">Back up my journal</button><button class="btn ghost small" id="restoreBtn">Restore from backup</button><input type="file" id="restoreFile" accept="application/json,.json" hidden></div>
+    <div class="note" id="backupNote">A backup is a small file with all your entries. Keep it somewhere safe.</div>
+  </footer>
+  </div>
+</div>
+
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fromKey=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mondayOf=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const w=(x.getDay()+6)%7;return addDays(x,-w)};
+const dayIdx=d=>{const s=new Date(d.getFullYear(),0,1);return Math.min(364,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-s)/864e5))};
+const fmtLong=d=>d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const fmtShort=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let cur=new Date(); cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate());
+let plan=null, bible=null, entry=null, store=null, saveT=null;
+const fields={stood:$('f-stood'),speak:$('f-speak'),act:$('f-act'),pray:$('f-pray'),notes:$('f-notes')};
+
+/* ---------- storage: this device ---------- */
+const localStore={
+  kind:'local',
+  async get(id){try{const v=localStorage.getItem('lectio:'+id);return v?JSON.parse(v):null}catch(e){return null}},
+  async set(id,obj){obj={...obj,updatedAt:Date.now()};try{localStorage.setItem('lectio:'+id,JSON.stringify(obj))}catch(e){throw {code:'local'}}if(typeof dirty!=='undefined'){dirty.add(id);if(user)queuePush()}},
+  all(pre){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('lectio:'+pre))out.push(JSON.parse(localStorage.getItem(k)))}}catch(e){}return out},
+  async byKind(kind){return this.all(kind+'-')},
+  async days(a,b){return this.all('day-').filter(e=>e.date>=a&&e.date<=b)}
+};
+function setStoreNote(){
+  const n=$('storeNote');
+  if(window._thanks){n.hidden=false;n.textContent='Thank you for subscribing to Lectio Plus! Summaries are now unlocked.';return}
+  if(typeof user!=='undefined'&&user){n.hidden=true;return}
+  let seen=false;try{seen=localStorage.getItem('lectio:noteSeen')==='1'}catch(e){}
+  n.hidden=seen;
+  n.innerHTML='Your journal is saved on this device. Make a backup now and then from the bottom of the page. <button class="btn ghost small" id="noteOk" style="margin-left:6px">Got it</button>';
+  $('noteOk').onclick=()=>{n.hidden=true;try{localStorage.setItem('lectio:noteSeen','1')}catch(e){}};
+}
+
+/* ---------- accounts and sync (Supabase) ---------- */
+const CFG=window.LECTIO_CONFIG||{};
+const sb=(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase)?supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+let user=null, syncing=false, authMode='signin', recovering=/type=recovery/.test(location.hash);
+const LS={get:k=>{try{return localStorage.getItem('lectio:'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('lectio:'+k,v)}catch(e){}},del:k=>{try{localStorage.removeItem('lectio:'+k)}catch(e){}}};
+const dirty={get(){try{return JSON.parse(LS.get('dirty')||'[]')}catch(e){return []}},add(id){const d=new Set(this.get());d.add(id);LS.set('dirty',JSON.stringify([...d]))},drop(ids){const d=new Set(this.get());ids.forEach(i=>d.delete(i));LS.set('dirty',JSON.stringify([...d]))}};
+const entryKeys=()=>{const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^lectio:(day|week|month|year)-/.test(k))out.push(k.slice(7))}}catch(e){}return out};
+function syncState(t){$('syncState').textContent=t}
+async function pushDirty(){
+  if(!sb||!user) return;
+  const ids=dirty.get(); if(!ids.length) return;
+  const rows=[];for(const id of ids){const v=await localStore.get(id);if(v)rows.push({user_id:user.id,id,kind:id.split('-')[0],data:v,updated_at:v.updatedAt||v.createdAt||Date.now()})}
+  for(let i=0;i<rows.length;i+=200){const {error}=await sb.from('entries').upsert(rows.slice(i,i+200));if(error)throw error}
+  dirty.drop(ids);
+}
+async function pull(){
+  if(!sb||!user) return 0;
+  const since=+(LS.get('pulledAt')||0); let changed=0, from=0, maxSeen=since;
+  for(;;){
+    const {data,error}=await sb.from('entries').select('id,data,updated_at').gt('updated_at',since).order('updated_at').range(from,from+499);
+    if(error) throw error;
+    for(const r of data){
+      const local=await localStore.get(r.id), lt=local?(local.updatedAt||local.createdAt||0):0;
+      if(!local||r.updated_at>lt){localStorage.setItem('lectio:'+r.id,JSON.stringify(r.data));changed++}
+      if(r.updated_at>maxSeen) maxSeen=r.updated_at;
+    }
+    if(data.length<500) break; from+=500;
+  }
+  LS.set('pulledAt',String(maxSeen));
+  return changed;
+}
+async function syncNow(){
+  if(!sb||!user||syncing||!navigator.onLine){if(!navigator.onLine)syncState('· Offline, will sync later');return}
+  syncing=true; syncState('· Syncing…');
+  try{
+    await pushDirty();
+    const before=entry&&JSON.stringify(entry);
+    const n=await pull();
+    syncState('· Synced');
+    // Refresh what's on screen if another device changed it, unless the person is typing.
+    if(n&&!saveT&&!document.activeElement.matches('textarea')){if($('view-week').hidden)showDay();else showWeek()}
+  }catch(e){syncState('· Couldn\'t sync, will try again')}
+  finally{syncing=false}
+}
+function clearLocalEntries(){entryKeys().forEach(k=>LS.del(k));LS.del('dirty');LS.del('pulledAt')}
+async function onSignedIn(u){
+  if(recovering) return;
+  const owner=LS.get('owner');
+  if(owner&&owner!==u.id) clearLocalEntries();              // someone else used this device before
+  if(!owner||owner!==u.id){ if(!owner) entryKeys().forEach(id=>dirty.add(id)); LS.set('owner',u.id) } // first sign-in: upload what's already here
+  user=u;
+  $('authView').hidden=true; if(!locked) $('appView').style.display='contents';
+  $('acctRow').hidden=false; $('acctName').textContent='Signed in as '+u.email;
+  setStoreNote(); showDay(); syncNow(); loadPlus();
+}
+function showAuth(msg){
+  user=null; locked=false; $('lockView').hidden=true; $('appView').style.display='none'; $('authView').hidden=false;
+  if(msg){$('authErr').textContent=msg;$('authErr').className='ok'}
+}
+function setAuthMode(m){
+  authMode=m;
+  const signup=m==='signup', reset=m==='newpass';
+  $('authGo').textContent=signup?'Create account':reset?'Save new password':'Sign in';
+  $('authSwitch').textContent=signup?'Already have an account? Sign in':'New here? Create an account';
+  $('authPass').autocomplete=signup||reset?'new-password':'current-password';
+  $('authPassLabel').textContent=reset?'New password (8 or more characters)':signup?'Choose a password (8 or more characters)':'Password';
+  $('authEmail').parentElement.querySelector('label[for=authEmail]').hidden=reset; $('authEmail').hidden=reset; $('authEmail').required=!reset;
+  $('authSwitch').hidden=reset; $('authForgot').hidden=reset||signup;
+  $('authErr').textContent=''; $('authErr').className='err';
+}
+$('authSwitch').onclick=()=>setAuthMode(authMode==='signup'?'signin':'signup');
+$('authForgot').onclick=async()=>{
+  const email=$('authEmail').value.trim(); if(!email){$('authErr').textContent='Type your email first, then tap Forgot password.';return}
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  $('authErr').className=error?'err':'ok'; $('authErr').textContent=error?'Couldn\'t send the email. Check the address and try again.':'Check your email for a link to set a new password.';
+};
+$('authForm').addEventListener('submit',async ev=>{
+  ev.preventDefault(); const email=$('authEmail').value.trim(), password=$('authPass').value;
+  $('authGo').disabled=true; $('authErr').className='err'; $('authErr').textContent='';
+  try{
+    if(authMode==='signup'){
+      const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(error) throw error;
+      if(!data.session){setAuthMode('signin');$('authErr').className='ok';$('authErr').textContent='Almost done. Check your email and tap the link to confirm, then sign in here.'}
+    }else if(authMode==='newpass'){
+      const {error}=await sb.auth.updateUser({password}); if(error) throw error;
+      recovering=false; history.replaceState(null,'',location.pathname); setAuthMode('signin'); const {data}=await sb.auth.getSession(); if(data.session) onSignedIn(data.session.user);
+    }else{
+      const {error}=await sb.auth.signInWithPassword({email,password}); if(error) throw error;
+    }
+  }catch(e){
+    const m=(e&&e.message)||'';
+    $('authErr').textContent=/Invalid login/i.test(m)?'That email and password don\'t match.':/not confirmed/i.test(m)?'Please confirm your email first. Check your inbox for the link.':/already registered/i.test(m)?'That email already has an account. Try signing in.':/at least/i.test(m)?'Use a password with 8 or more characters.':'Something went wrong. Check your connection and try again.';
+  }finally{$('authGo').disabled=false}
+});
+$('signOutBtn').onclick=async()=>{
+  flush(); try{await pushDirty()}catch(e){}
+  if(dirty.get().length){$('backupNote').textContent='Some entries haven\'t synced yet. Connect to the internet, then sign out.';return}
+  await sb.auth.signOut(); clearLocalEntries(); LS.del('owner'); LS.del('pin'); unlockUI(); updatePinBtn(); $('acctRow').hidden=true; setAuthMode('signin'); showAuth();
+};
+window.addEventListener('online',()=>syncNow());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+setInterval(()=>{if(!document.hidden)syncNow()},60000);
+let pushT=null; function queuePush(){clearTimeout(pushT);pushT=setTimeout(syncNow,1500)}
+
+/* ---------- PIN lock (per device) ---------- */
+let locked=false, hiddenAt=0, fails=0, waitUntil=0;
+const LOCK_AFTER_MS=2*60*1000;
+const pinRec=()=>{try{return JSON.parse(LS.get('pin')||'null')}catch(e){return null}};
+async function pinHash(pin,salt){
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},key,256);
+  return btoa(String.fromCharCode(...new Uint8Array(bits)));
+}
+function lockUI(){
+  if(!pinRec()) return;
+  flush(); locked=true; $('appView').style.display='none'; $('authView').hidden=true; $('lockView').hidden=false;
+  $('lockPin').value=''; $('lockErr').textContent=''; setTimeout(()=>$('lockPin').focus(),50);
+}
+function unlockUI(){locked=false;$('lockView').hidden=true;if(!sb||user)$('appView').style.display='contents'}
+function updatePinBtn(){$('pinBtn').textContent=pinRec()?'Change or turn off PIN':'Set a PIN lock'}
+$('lockForm').addEventListener('submit',async ev=>{
+  ev.preventDefault(); const r=pinRec(); if(!r){unlockUI();return}
+  if(Date.now()<waitUntil){$('lockErr').textContent='Too many tries. Wait a moment and try again.';return}
+  if(await pinHash($('lockPin').value,r.salt)===r.hash){fails=0;unlockUI();showDay();return}
+  fails++; $('lockPin').value='';
+  if(fails>=5){waitUntil=Date.now()+30000*(fails-4);$('lockErr').textContent='Too many tries. Wait 30 seconds.'}
+  else $('lockErr').textContent='That PIN isn\'t right.';
+});
+$('lockForgot').onclick=async()=>{
+  if(!sb){$('lockErr').textContent='Sign-in isn\'t set up on this copy of the app.';return}
+  try{await pushDirty()}catch(e){}
+  await sb.auth.signOut(); clearLocalEntries(); LS.del('owner'); LS.del('pin'); locked=false; $('lockView').hidden=true; updatePinBtn(); setAuthMode('signin'); showAuth('Sign in with your email and password. Your journal will come back once you do.');
+};
+$('pinBtn').onclick=()=>{$('pinForm').hidden=!$('pinForm').hidden;$('pinRemove').hidden=!pinRec();$('pinErr').textContent='';$('pinNew').value='';$('pinAgain').value=''};
+$('pinCancel').onclick=()=>{$('pinForm').hidden=true};
+$('pinRemove').onclick=()=>{LS.del('pin');$('pinForm').hidden=true;updatePinBtn();$('backupNote').textContent='PIN lock is off on this device.'};
+$('pinForm').addEventListener('submit',async ev=>{
+  ev.preventDefault(); const a=$('pinNew').value, b=$('pinAgain').value;
+  if(!/^[0-9]{4,8}$/.test(a)){$('pinErr').textContent='Use 4 to 8 numbers.';return}
+  if(a!==b){$('pinErr').textContent='The two PINs don\'t match.';return}
+  const salt=crypto.getRandomValues(new Uint32Array(4)).join('-');
+  LS.set('pin',JSON.stringify({salt,hash:await pinHash(a,salt)}));
+  $('pinForm').hidden=true; updatePinBtn(); $('backupNote').textContent='PIN lock is on. You\'ll need it each time you open the app on this device.';
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now()}
+  else if(hiddenAt&&Date.now()-hiddenAt>LOCK_AFTER_MS) lockUI();
+});
+updatePinBtn();
+
+/* ---------- backup ---------- */
+function backupData(){const out={app:'daily-lectio',version:1,exported:new Date().toISOString(),items:{}};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^lectio:(day|week|month|year)-/.test(k))out.items[k.slice(7)]=JSON.parse(localStorage.getItem(k))}}catch(e){}return out}
+$('backupBtn').onclick=()=>{flush();const d=backupData();const blob=new Blob([JSON.stringify(d,null,1)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='lectio-backup-'+keyOf(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);$('backupNote').textContent='Backup saved ('+Object.keys(d.items).length+' items).'};
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='daily-lectio'||!d.items)throw 0;let n=0;for(const[k,v]of Object.entries(d.items)){if(!/^(day|week|month|year)-/.test(k))continue;const cur=await localStore.get(k);if(!cur||(v.updatedAt||v.createdAt||0)>=(cur.updatedAt||cur.createdAt||0)){await localStore.set(k,v);n++}}$('backupNote').textContent='Restored '+n+' items.';showDay()}catch(e){$('backupNote').textContent='That file isn\'t a Lectio backup.'}ev.target.value=''};
+
+/* ---------- scripture ---------- */
+async function loadPlan(){if(!plan){const r=await fetch('plan.json');if(!r.ok)throw new Error('plan');plan=await r.json()}return plan}
+async function loadBible(){if(!bible){const r=await fetch('web.json');bible=await r.json()}return bible}
+const ALIAS={ps:'Psalms',psalm:'Psalms',psa:'Psalms',song:'Song of Solomon',songofsongs:'Song of Solomon',canticles:'Song of Solomon',jn:'John',jhn:'John',joh:'John',mk:'Mark',mt:'Matthew',lk:'Luke',rev:'Revelation',revelations:'Revelation',phil:'Philippians',php:'Philippians',philem:'Philemon',jas:'James',prov:'Proverbs',eccl:'Ecclesiastes',qoheleth:'Ecclesiastes',judg:'Judges',gen:'Genesis',ex:'Exodus',exod:'Exodus',deut:'Deuteronomy',isa:'Isaiah',jer:'Jeremiah',ezek:'Ezekiel',dan:'Daniel',heb:'Hebrews',rom:'Romans',gal:'Galatians',eph:'Ephesians',col:'Colossians'};
+function findBook(raw,books){
+  let k=raw.toLowerCase().replace(/\./g,'').replace(/\s+/g,'');
+  k=k.replace(/^(i{1,3})(?=[a-z])/,m=>({i:'1',ii:'2',iii:'3'}[m])).replace(/^(first|1st)/,'1').replace(/^(second|2nd)/,'2').replace(/^(third|3rd)/,'3');
+  if(ALIAS[k]) return books.indexOf(ALIAS[k]);
+  const norm=books.map(b=>b.toLowerCase().replace(/\s+/g,''));
+  let i=norm.indexOf(k); if(i>=0) return i;
+  const hits=norm.map((b,j)=>b.startsWith(k)?j:-1).filter(j=>j>=0);
+  return hits.length?hits[0]:-1;
+}
+async function lookup(ref){
+  const m=ref.trim().match(/^(.+?)\s*(\d+)(?:\s*:\s*(\d+)(?:\s*[-–]\s*(\d+)(?:\s*:\s*(\d+))?)?)?$/);
+  if(!m) throw 'Try something like "John 15:1-11" or "Psalm 23".';
+  const B=await loadBible();
+  const bi=findBook(m[1],B.books); if(bi<0) throw 'I couldn\'t find the book "'+m[1].trim()+'".';
+  const ch=B.ch[bi], c1=+m[2]; if(!ch[c1-1]) throw B.books[bi]+' has '+ch.length+' chapters.';
+  let v1=m[3]?+m[3]:1, c2=c1, v2;
+  if(m[5]){c2=+m[4];v2=+m[5]} else v2=m[4]?+m[4]:(m[3]?v1:ch[c1-1].length);
+  if(!ch[c2-1]||v1<1||v1>ch[c1-1].length) throw 'That verse isn\'t in '+B.books[bi]+' '+c1+'.';
+  const segs=[];
+  for(let c=c1;c<=c2;c++){const vs=ch[c-1];const s=c===c1?v1:1,e=Math.min(c===c2?v2:vs.length,vs.length);for(let v=s;v<=e;v++)segs.push([c,v,vs[v-1]])}
+  if(!segs.length) throw 'That range is empty.';
+  if(segs.length>80) throw 'That\'s a long passage. Pick 80 verses or fewer.';
+  const name=B.books[bi]==='Psalms'?'Psalm':B.books[bi];
+  const last=segs[segs.length-1];
+  const nice=name+' '+c1+(m[3]?':'+v1+(segs.length>1?'-'+(c2!==c1?c2+':':'')+last[1]:''):'');
+  return {ref:nice,segs};
+}
+function planPassage(d){const p=plan[dayIdx(d)];const c=+p.ref.match(/(\d+)(?::|$)/)[1];return {ref:p.ref,segs:p.t.map((t,i)=>[c,p.v+i,t])}}
+function renderPassage(p,custom){
+  $('pRef').textContent=p.ref;
+  $('niv').href='https://www.biblegateway.com/passage/?search='+encodeURIComponent(p.ref)+'&version=NIV';
+  let html='',lastC=null;const multi=new Set(p.segs.map(s=>s[0])).size>1;
+  p.segs.forEach(([c,v,t])=>{if(!t)return;if(multi&&c!==lastC){html+='<span class="ch">Chapter '+c+'</span>';lastC=c}html+='<span class="vs" role="button" tabindex="0" data-v="'+(multi?c+':':'')+v+'"><sup>'+v+'</sup>'+esc(t)+'</span> '});
+  $('pText').innerHTML=html; $('pickBar').hidden=true;
+  $('pLabel').textContent=custom?'My chosen passage':'Today\'s reading · Day '+(dayIdx(cur)+1)+' of 365';
+  $('usePlan').hidden=!custom; $('useOther').textContent=custom?'Choose a different passage':'Choose my own passage';
+  applyNiv();
+}
+function applyNiv(){
+  const t=entry&&entry.niv&&entry.niv.trim();
+  if(t){const parts=(t.match(/[^.!?;\n]+[.!?;\u201d"']*/g)||[t]).filter(x=>x&&x.trim());$('pText').innerHTML=parts.map(x=>'<span class="vs" role="button" tabindex="0">'+esc(x.trim())+'</span>').join(' ');$('pickBar').hidden=true;$('verName').textContent='New International Version (pasted)'}
+  else $('verName').textContent='World English Bible';
+  $('pasteNiv').textContent=t?'Edit NIV text':'Paste NIV text';
+}
+/* Tap verses to pick them, then add them to a writing box. */
+function picked(){return Array.from($('pText').querySelectorAll('.vs.on'))}
+function updatePick(){const n=picked().length;$('pickBar').hidden=!n;$('pickCount').textContent=n+(n===1?' verse picked':' verses picked')}
+$('pText').addEventListener('click',ev=>{const v=ev.target.closest('.vs');if(!v)return;const sel=window.getSelection?String(getSelection()):'';if(sel)return;v.classList.toggle('on');updatePick()});
+$('pText').addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList.contains('vs')){ev.preventDefault();ev.target.classList.toggle('on');updatePick()}});
+$('pickClear').onclick=()=>{picked().forEach(v=>v.classList.toggle('on',false));updatePick()};
+const verseText=v=>Array.from(v.childNodes).filter(n=>n.nodeName!=='SUP').map(n=>n.textContent).join('').trim();
+$('pickBar').querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{
+  const vs=picked(); if(!vs.length) return;
+  const text=vs.map(verseText).join(' ');
+  const nums=vs.map(v=>v.dataset.v).filter(Boolean);
+  const full=$('pRef').textContent, book=full.replace(/\s+\d.*$/,''), chap=(full.match(/\s(\d+)(?::|$)/)||[])[1];
+  const ref=nums.length?(book+' '+(nums[0].indexOf(':')>=0?nums[0]:chap+':'+nums[0])+(nums.length>1?'-'+nums[nums.length-1].split(':').pop():'')):full;
+  const f=fields[b.dataset.to]; const add='\u201c'+text+'\u201d ('+ref+')';
+  f.value=f.value.trim()?f.value.replace(/\s+$/,'')+'\n\n'+add:add;
+  f.dispatchEvent(new Event('input')); vs.forEach(v=>v.classList.toggle('on',false)); updatePick();
+  f.scrollIntoView({behavior:'smooth',block:'center'});
+});
+
+async function rerender(){if(entry.customRef){try{renderPassage(await lookup(entry.customRef),true);return}catch(e){}}renderPassage(planPassage(cur),false)}
+$('pasteNiv').onclick=()=>{$('nivForm').hidden=false;$('nivInput').value=entry.niv||'';$('nivRemove').hidden=!entry.niv;$('nivInput').focus()};
+$('nivCancel').onclick=()=>{$('nivForm').hidden=true};
+$('nivRemove').onclick=()=>{entry.niv='';$('nivForm').hidden=true;rerender();queueSave()};
+$('nivForm').addEventListener('submit',ev=>{ev.preventDefault();entry.niv=$('nivInput').value.trim();$('nivForm').hidden=true;rerender();queueSave()});
+
+/* ---------- day view ---------- */
+function blank(k){return {kind:'day',date:k,customRef:'',stood:'',speak:'',act:'',pray:'',notes:''}}
+function lock(on){Object.values(fields).forEach(f=>f.disabled=on)}
+async function showDay(){
+  flush();
+  const k=keyOf(cur), t=keyOf(new Date());
+  $('dateTitle').textContent=fmtLong(cur)+(k===t?' · Today':'');
+  $('swapForm').hidden=true; $('nivForm').hidden=true; $('swapErr').textContent='';
+  lock(true); $('status').textContent='';
+  try{
+    try{await loadPlan()}catch(e){}
+    let saved=null; try{saved=store?await store.get('day-'+k):null}catch(e){}
+    if(keyOf(cur)!==k) return;
+    entry=saved?{...saved}:blank(k);
+    for(const f in fields) fields[f].value=entry[f]||'';
+    try{
+      if(entry.customRef){try{renderPassage(await lookup(entry.customRef),true)}catch(e){renderPassage(planPassage(cur),false)}}
+      else renderPassage(planPassage(cur),false);
+    }catch(e){$('pRef').textContent='Couldn\'t show today\'s reading';$('pText').textContent='Check your internet connection, or tap Read in NIV.'}
+  }finally{ if(keyOf(cur)===k){ if(!entry||entry.date!==k) entry=blank(k); lock(false); } }
+  if(!$('view-week').hidden) showWeek();
+}
+function queueSave(){
+  if(!entry) return; $('status').textContent='Saving…'; $('status').className='status';
+  for(const f in fields) entry[f]=fields[f].value;
+  clearTimeout(saveT); saveT=setTimeout(save,700);
+}
+async function save(){
+  saveT=null; if(!entry||!store) return;
+  const e={...entry,ref:$('pRef').textContent,updatedAt:Date.now()};
+  try{await store.set('day-'+e.date,e);$('status').textContent='Saved';$('status').className='status ok'}
+  catch(err){$('status').textContent='Couldn\'t save just now. Keep this page open and try typing again.';$('status').className='status'}
+}
+function flush(){if(saveT){clearTimeout(saveT);save()}}
+Object.values(fields).forEach(f=>f.addEventListener('input',queueSave));
+window.addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+
+$('prev').onclick=()=>{cur=addDays(cur,-1);showDay()};
+$('next').onclick=()=>{cur=addDays(cur,1);showDay()};
+$('goToday').onclick=()=>{const n=new Date();cur=new Date(n.getFullYear(),n.getMonth(),n.getDate());showDay()};
+$('useOther').onclick=()=>{$('swapForm').hidden=false;$('swapInput').focus();loadBible().catch(()=>{})};
+$('usePlan').onclick=()=>{entry.customRef='';entry.niv='';renderPassage(planPassage(cur),false);queueSave()};
+$('swapForm').addEventListener('submit',async ev=>{
+  ev.preventDefault(); $('swapErr').textContent='Looking it up…';
+  try{const p=await lookup($('swapInput').value);entry.niv='';entry.customRef=p.ref;renderPassage(p,true);$('swapForm').hidden=true;$('swapErr').textContent='';$('swapInput').value='';queueSave()}
+  catch(e){$('swapErr').textContent=typeof e==='string'?e:'Couldn\'t load the Bible text. Check your connection and try again.'}
+});
+
+/* ---------- summaries view: week / month / year ---------- */
+let period='week', periodDays=[], lastSummary=null;
+/* ---------- Lectio Plus subscription ---------- */
+let plusRow=null;
+const plusOk=()=>{const live=plusRow&&['active','trialing'].includes(plusRow.status);return !!live||LS.get('plusOk')==='1'};
+async function callFn(name,body){
+  const {data}=await sb.auth.getSession();const tok=data.session&&data.session.access_token;
+  const r=await fetch(CFG.supabaseUrl+'/functions/v1/'+name,{method:'POST',headers:{'content-type':'application/json',apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+tok},body:JSON.stringify(body||{})});
+  return {status:r.status,body:await r.json().catch(()=>({}))};
+}
+async function loadPlus(){
+  if(!sb||!user) return;
+  try{const {data}=await sb.from('subscriptions').select('status,current_period_end').maybeSingle();plusRow=data||null}catch(e){}
+  if(plusRow&&!['active','trialing'].includes(plusRow.status)) LS.del('plusOk');
+  $('manageBtn').hidden=!plusRow;
+  if(!$('view-week').hidden) $('plusBox').hidden=plusOk();
+}
+if(CFG.price) $('plusPrice').textContent=CFG.price;
+const appUrl=()=>location.origin+location.pathname;
+$('subBtn').onclick=async()=>{
+  $('subBtn').disabled=true;$('plusNote').textContent='Opening the payment page…';
+  try{const r=await callFn('checkout',{returnUrl:appUrl()});if(r.body.url){location.href=r.body.url;return}throw 0}
+  catch(e){$('plusNote').textContent='Couldn\'t open the payment page. Try again in a moment.'}
+  finally{$('subBtn').disabled=false}
+};
+$('manageBtn').onclick=async()=>{
+  try{const r=await callFn('portal',{returnUrl:appUrl()});if(r.body.url){location.href=r.body.url;return}throw 0}
+  catch(e){$('backupNote').textContent='Couldn\'t open your subscription page. Try again in a moment.'}
+};
+if(location.hash==='#subscribed'){
+  history.replaceState(null,'',location.pathname);
+  let tries=0;const t=setInterval(async()=>{tries++;await loadPlus();if(plusOk()||tries>10){clearInterval(t);if(plusOk())$('plusNote').textContent=''}},3000);
+  window._thanks=true;
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadPlus()});
+
+const sampleFn={json:async(prompt,o)=>{
+  if(!sb||!user) throw {code:'signin'};
+  const {data}=await sb.auth.getSession(); const tok=data.session&&data.session.access_token;
+  const r=await fetch(CFG.supabaseUrl+'/functions/v1/summary',{method:'POST',headers:{'content-type':'application/json',apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+tok},body:JSON.stringify({prompt,kind:o&&o.kind})});
+  if(r.status===429) throw {code:'rate_limited'};
+  if(r.status===402) throw {code:'need_plus'};
+  if(!r.ok) throw {code:'error'};
+  return (await r.json()).summary;
+}};
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function setTab(w){$('tab-today').setAttribute('aria-selected',!w);$('tab-week').setAttribute('aria-selected',w);$('view-today').hidden=w;$('view-today').style.display=w?'none':'flex';$('view-week').hidden=!w;$('dayBar').hidden=w;if(w){flush();showWeek()}}
+$('tab-today').onclick=()=>setTab(false);
+$('tab-week').onclick=()=>setTab(true);
+document.querySelectorAll('#ptabs button').forEach(b=>b.onclick=()=>{period=b.dataset.p;document.querySelectorAll('#ptabs button').forEach(x=>x.setAttribute('aria-selected',x===b));showWeek()});
+const hasWords=e=>e&&['stood','speak','act','pray','notes'].some(f=>(e[f]||'').trim());
+function range(){
+  if(period==='week'){const a=mondayOf(cur);return {a,b:addDays(a,6),id:'week-'+keyOf(a),start:keyOf(a),title:'Week of '+fmtShort(a)+' – '+fmtShort(addDays(a,6)),word:'week',next:'next week'}}
+  if(period==='month'){const a=new Date(cur.getFullYear(),cur.getMonth(),1),b=new Date(cur.getFullYear(),cur.getMonth()+1,0);const k=keyOf(a).slice(0,7);return {a,b,id:'month-'+k,start:k,title:a.toLocaleDateString(undefined,{month:'long',year:'numeric'}),word:'month',next:'next month'}}
+  const y=cur.getFullYear();return {a:new Date(y,0,1),b:new Date(y,11,31),id:'year-'+y,start:String(y),title:String(y),word:'year',next:'the year ahead'};
+}
+function labelOf(s){const k=s.kind||'week',st=s.start||s.weekStart;if(k==='week')return 'Week of '+fmtShort(fromKey(st));if(k==='month'){const[a,b]=st.split('-').map(Number);return new Date(a,b-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'})}return st}
+$('pPrev').onclick=()=>{cur=period==='week'?addDays(cur,-7):period==='month'?new Date(cur.getFullYear(),cur.getMonth()-1,1):new Date(cur.getFullYear()-1,0,1);showWeek()};
+$('pNext').onclick=()=>{cur=period==='week'?addDays(cur,7):period==='month'?new Date(cur.getFullYear(),cur.getMonth()+1,1):new Date(cur.getFullYear()+1,0,1);showWeek()};
+async function showWeek(){
+  const r=range(), t=keyOf(new Date()), A=keyOf(r.a), B=keyOf(r.b);
+  $('weekTitle').textContent=r.title;
+  const all=store?await store.days(A,B):[];
+  const byK={};all.forEach(e=>byK[e.date]=e);
+  periodDays=all.filter(hasWords).sort((x,y)=>x.date.localeCompare(y.date));
+  const box=$('days');
+  if(period==='year'){
+    box.className='days months';
+    box.innerHTML=MN.map((m,i)=>{const n=periodDays.filter(e=>+e.date.slice(5,7)===i+1).length;return '<button class="day'+(n?' done':'')+'" data-m="'+i+'"><b>'+m+'</b><span>'+n+'</span><em>days</em></button>'}).join('');
+    box.querySelectorAll('.day').forEach(b=>b.onclick=()=>{cur=new Date(r.a.getFullYear(),+b.dataset.m,1);period='month';document.querySelectorAll('#ptabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.p==='month'));showWeek()});
+  }else{
+    box.className='days';
+    const lead=period==='month'?(r.a.getDay()+6)%7:0;let html='';
+    if(period==='month') html+=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<div class="dow">'+d+'</div>').join('')+'<div class="pad"></div>'.repeat(lead);
+    for(let d=new Date(r.a);d<=r.b;d=addDays(d,1)){const k=keyOf(d);html+='<button class="day'+(hasWords(byK[k])?' done':'')+(k===t?' today':'')+(period==='month'?' mini':'')+'" data-k="'+k+'">'+(period==='week'?'<b>'+WD[d.getDay()]+'</b>':'')+'<span>'+d.getDate()+'</span><i></i></button>'}
+    box.innerHTML=html;
+    box.querySelectorAll('.day').forEach(b=>b.onclick=()=>{cur=fromKey(b.dataset.k);setTab(false);showDay()});
+  }
+  const n=periodDays.length, tot=Math.round((r.b-r.a)/864e5)+1;
+  $('sumNote').textContent=n?n+' of '+tot+' days journaled':'No entries this '+r.word+' yet';
+  const saved=store?await store.get(r.id):null;
+  lastSummary=saved;
+  $('sumOut').innerHTML=saved?summaryHtml(saved):'';
+  $('copyBtn').hidden=!saved;
+  $('sumBtn').textContent=saved?'Summarize again':'Summarize my '+r.word;
+  $('sumBtn').disabled=!n||!(sb&&user);
+  $('plusBox').hidden=!(sb&&user)||plusOk();
+  if(!(sb&&user)&&n) $('sumNote').textContent+=' · Sign in to make summaries.';
+  renderPast(r.id);
+}
+function summaryHtml(s){
+  const S=s.summary||{};const list=a=>(a&&a.length)?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p>Nothing recorded.</p>';
+  const nx={week:'next week',month:'next month',year:'the year ahead'}[s.kind||'week'];
+  return '<div class="summary">'+
+   '<div><div class="eyebrow">'+esc(labelOf(s))+'</div><p style="margin-top:6px">'+esc(S.overview||'')+'</p></div>'+
+   '<div class="sumsec"><div class="sumhead">From my Lectios</div>'+
+   '<div><h3>What God has been saying</h3>'+list(S.speaking)+'</div>'+
+   '<div><h3>Verses that stood out</h3>'+list(S.verses)+'</div>'+
+   '<div><h3>Steps I felt led to take</h3>'+list(S.actions)+'</div></div>'+
+   '<div class="sumsec"><div class="sumhead">From my prayer journal</div>'+
+   '<div><h3>What I talked with the Father about</h3>'+list(S.prayer)+'</div>'+
+   (S.answered&&S.answered.length?'<div><h3>Answers and changes I noticed</h3>'+list(S.answered)+'</div>':'')+'</div>'+
+   (S.thoughts&&S.thoughts.length?'<div class="sumsec"><div class="sumhead">From my thoughts</div>'+list(S.thoughts)+'</div>':'')+
+   (S.carry?'<div class="carry"><h3>To carry into '+nx+'</h3><p>'+esc(S.carry)+'</p></div>':'')+
+  '</div>';
+}
+function summaryText(s){const S=s.summary||{};const L=a=>(a||[]).map(x=>'• '+x).join('\n');return labelOf(s)+'\n\n'+(S.overview||'')+'\n\nFROM MY LECTIOS\nWhat God has been saying\n'+L(S.speaking)+'\n\nVerses that stood out\n'+L(S.verses)+'\n\nSteps I felt led to take\n'+L(S.actions)+'\n\nFROM MY PRAYER JOURNAL\n'+L(S.prayer)+(S.answered&&S.answered.length?'\n\nAnswers and changes I noticed\n'+L(S.answered):'')+(S.thoughts&&S.thoughts.length?'\n\nFROM MY THOUGHTS\n'+L(S.thoughts):'')+(S.carry?'\n\nTo carry forward\n'+S.carry:'')}
+async function renderPast(skip){
+  if(!store){$('pastWrap').innerHTML='';return}
+  const ws=(await store.byKind(period)).filter(w=>((w.kind||'week')+'-'+(w.start||w.weekStart))!==skip).sort((a,b)=>(b.start||b.weekStart).localeCompare(a.start||a.weekStart));
+  const word={week:'weeks',month:'months',year:'years'}[period];
+  $('pastWrap').innerHTML=ws.length?'<h2 style="font-family:var(--serif);font-size:1.1rem;margin:8px 0">Past '+word+'</h2><div style="display:flex;flex-direction:column;gap:8px">'+ws.map(w=>'<details class="past"><summary>'+esc(labelOf(w))+'</summary><div style="margin-top:10px">'+summaryHtml(w)+'</div></details>').join('')+'</div>':'';
+}
+$('copyBtn').onclick=async()=>{if(!lastSummary)return;try{await navigator.clipboard.writeText(summaryText(lastSummary));$('copyBtn').textContent='Copied'}catch(e){$('copyBtn').textContent='Copy not allowed here'}setTimeout(()=>$('copyBtn').textContent='Copy summary',2000)};
+
+const clip=(s,n)=>{s=(s||'').trim();return s.length>n?s.slice(0,n)+'…':s||'-'};
+async function buildBody(r){
+  const per=period==='week'?4000:period==='month'?1500:0;
+  const day=e=>'### '+fmtLong(fromKey(e.date))+'\nPassage: '+(e.ref||e.customRef||'')+'\nWhat stood out: '+clip(e.stood,per)+'\nWhat I feel God is speaking: '+clip(e.speak,per)+'\nActions to take now: '+clip(e.act,per)+'\nPrayer journal: '+clip(e.pray,per*1.5)+'\nMy thoughts: '+clip(e.notes,per*1.5);
+  if(period!=='year') return periodDays.map(day).join('\n\n');
+  // Year: use saved monthly summaries where they exist, short notes from the days otherwise.
+  const parts=[];
+  for(let m=0;m<12;m++){
+    const mk=r.start+'-'+pad(m+1), ds=periodDays.filter(e=>e.date.startsWith(mk));
+    if(!ds.length) continue;
+    const ms=await store.get('month-'+mk);
+    if(ms&&ms.summary){parts.push('## '+MN[m]+' (monthly summary)\n'+summaryText(ms))}
+    else parts.push('## '+MN[m]+' (daily notes)\n'+ds.map(e=>'- '+(e.ref||'')+': stood out: '+clip(e.stood,140)+' | God speaking: '+clip(e.speak,200)+' | action: '+clip(e.act,120)+' | prayer: '+clip(e.pray,200)+' | thoughts: '+clip(e.notes,160)).join('\n'));
+  }
+  return parts.join('\n\n');
+}
+$('sumBtn').onclick=async()=>{
+  if(!sampleFn||!periodDays.length) return;
+  const r=range();
+  let body=await buildBody(r); if(body.length>200000) body=body.slice(0,200000);
+  const shape='{"overview":"2-4 sentences on the thread running through the '+r.word+'","speaking":["'+(period==='week'?'3-5':'4-7')+' short points on what they sensed God saying through their Lectios"],"verses":["passage reference and a few words on why it mattered'+(period==='week'?'':' (pick the most meaningful, up to 8)')+'"],"actions":["steps they felt led to take'+(period==='week'?', as written':', grouped where similar')+'"],"prayer":["'+(period==='week'?'3-5':'4-7')+' short points on what they talked with the Father about in their prayer journal: themes, requests, thanks"],"answered":["any answers to prayer, changes or growth they mentioned; empty list if none"],"thoughts":["2-4 short points on recurring themes in their My thoughts notes; empty list if none"],"carry":"one gentle question or encouragement to carry into '+r.next+', drawn from their entries"}';
+  const prompt='You are helping a Christian look back on a '+r.word+' of Lectio Divina and prayer journaling. Below are their own entries'+(period==='year'?' (some months as monthly summaries)':'')+'. Write a warm, plain-language '+r.word+'ly summary addressed to them as "you". Keep what came from their Lectios separate from what came from their prayer journal. Use only what is in the entries: do not add new teaching, do not invent events, and do not claim certainty about what God said beyond what they wrote. Keep their own words where you can. Write in the same language they wrote in.\n\nReturn JSON only, in this shape:\n'+shape+'\n\nENTRIES\n\n'+body;
+  $('sumBtn').disabled=true; $('sumOut').innerHTML='<div class="summary"><p class="note">Reading your '+r.word+'… this can take '+(period==='week'?'up to a minute':'a minute or two')+'.</p></div>';
+  try{
+    const S=await sampleFn.json(prompt,{kind:period});
+    LS.set('plusOk','1'); $('plusBox').hidden=true;
+    const rec={kind:period,start:r.start,summary:S,days:periodDays.length,createdAt:Date.now()};
+    lastSummary=rec; $('sumOut').innerHTML=summaryHtml(rec); $('copyBtn').hidden=false; $('sumBtn').textContent='Summarize again';
+    try{await store.set(r.id,rec)}catch(e){$('sumNote').textContent='Summary shown but not saved.'}
+  }catch(e){
+    const c=e&&e.code;
+    $('sumOut').innerHTML='<div class="summary"><p class="err">'+(c==='need_plus'?'Summaries need a Lectio Plus subscription. Tap Subscribe above.':c==='rate_limited'?'Too many requests right now. Try again in a few minutes.':'The summary didn\'t come through. Try again in a moment.')+'</p></div>';
+  }finally{$('sumBtn').disabled=false}
+};
+
+/* ---------- start ---------- */
+(async()=>{
+  loadPlan().then(()=>{if(!entry)renderPassage(planPassage(cur),false)}).catch(()=>{$('pRef').textContent='Couldn\'t load today\'s reading.'});
+  store=localStore; setStoreNote();
+  if(pinRec()) lockUI();
+  if(sb){
+    let started=false;
+    sb.auth.onAuthStateChange((ev,session)=>{
+      if(ev==='PASSWORD_RECOVERY'){recovering=true;showAuth();setAuthMode('newpass');return}
+      if(session&&session.user&&(!user||user.id!==session.user.id)) setTimeout(()=>onSignedIn(session.user),0);
+      if(ev==='SIGNED_OUT'&&user) showAuth();
+    });
+    const {data}=await sb.auth.getSession();
+    if(!data.session&&!/type=recovery/.test(location.hash)) showAuth();
+  }else showDay();
+  if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+})();
+</script>
+</body>
+</html>
