@@ -1,6 +1,6 @@
 {
-  "name": "Lectio Diária",
-  "short_name": "Lectio",
+  "name": "Leitura Divina – Diária",
+  "short_name": "Leitura Divina",
   "description": "Um diário de Lectio Divina e oração.",
   "start_url": "./",
   "scope": "./",
