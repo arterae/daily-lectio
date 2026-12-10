@@ -1,5 +1,5 @@
 // Keeps the app working offline. Bump VERSION when files change.
-const VERSION = 'lectio-v5';
+const VERSION = 'lectio-v6';
 const FILES = ['./', 'index.html', 'config.js', 'manifest.json', 'plan.json', 'web.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'vendor/supabase.js', 'pt/', 'pt/index.html', 'pt/manifest.json', 'pt/plan.json', 'pt/biblia.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))); self.clients.claim(); });
